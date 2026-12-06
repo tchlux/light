@@ -1,0 +1,9 @@
+#include "light_q8kv.h"
+static light_status valid_common(uint32_t kv,uint32_t b,uint32_t h,uint32_t p,uint32_t batches,uint32_t context){if(!batches||!context||kv>=2||b>=batches||h>=LIGHT_Q8KV_KV_HEADS||p>=context)return LIGHT_ERR_ARGUMENT;return LIGHT_OK;}
+extern "C" uint32_t light_q8kv_head_for_query(uint32_t q){return q/6u;}
+extern "C" light_status light_q8kv_validate(uint32_t q,uint32_t h,uint32_t d,uint32_t p,uint32_t b,uint32_t c){if(!b||!c||q>=24||h>=4||d>=256||p>=c||light_q8kv_head_for_query(q)!=h)return LIGHT_ERR_ARGUMENT;return LIGHT_OK;}
+extern "C" light_status light_q8kv_capacity(uint32_t b,uint32_t c,uint64_t*cb,uint64_t*sb){uint64_t n;if(!b||!c||!cb||!sb)return LIGHT_ERR_ARGUMENT;n=(uint64_t)b*c;if(n>UINT64_MAX/(2ull*4ull*256ull))return LIGHT_ERR_NOMEM;*cb=n*2ull*4ull*256ull;*sb=n*2ull*4ull*8ull*2ull;return LIGHT_OK;}
+extern "C" light_status light_q8kv_cache_index_checked(uint32_t kv,uint32_t b,uint32_t h,uint32_t p,uint32_t d,uint32_t B,uint32_t C,uint64_t*i){light_status s=valid_common(kv,b,h,p,B,C);if(!i||d>=256)return LIGHT_ERR_ARGUMENT;if(s!=LIGHT_OK)return s;*i=(((((uint64_t)kv*B+b)*4+h)*C+p)*256+d);return LIGHT_OK;}
+extern "C" light_status light_q8kv_scale_index_checked(uint32_t kv,uint32_t b,uint32_t h,uint32_t p,uint32_t g,uint32_t B,uint32_t C,uint64_t*i){light_status s=valid_common(kv,b,h,p,B,C);if(!i||g>=8)return LIGHT_ERR_ARGUMENT;if(s!=LIGHT_OK)return s;*i=(((((uint64_t)kv*B+b)*4+h)*C+p)*8+g);return LIGHT_OK;}
+extern "C" uint64_t light_q8kv_cache_index(uint32_t kv,uint32_t b,uint32_t h,uint32_t p,uint32_t d,uint32_t B,uint32_t C){uint64_t i=UINT64_MAX;return light_q8kv_cache_index_checked(kv,b,h,p,d,B,C,&i)==LIGHT_OK?i:UINT64_MAX;}
+extern "C" uint64_t light_q8kv_scale_index(uint32_t kv,uint32_t b,uint32_t h,uint32_t p,uint32_t g,uint32_t B,uint32_t C){uint64_t i=UINT64_MAX;return light_q8kv_scale_index_checked(kv,b,h,p,g,B,C,&i)==LIGHT_OK?i:UINT64_MAX;}

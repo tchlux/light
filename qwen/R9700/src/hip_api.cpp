@@ -1,0 +1,8 @@
+#include "light_q8_1_ds4.h"
+#include "light_stream.h"
+#include <hip/hip_runtime.h>
+#include <stdint.h>
+extern "C" __global__ void light_q8_1_ds4_kernel(unsigned char *,const float *,uint32_t,uint32_t);
+extern "C" __global__ void light_q8_1_d4_kernel(unsigned char *,const float *,uint32_t,uint32_t);
+extern "C" light_status light_q8_1_ds4_pack(void *out,const float *in,uint32_t m,uint32_t k,void *stream){uint64_t ib,ob,a,b,ae,be;if(!out||!in||k%512u||(m!=1&&m!=2&&m!=4&&m!=8&&m!=128&&m!=256&&m!=512))return LIGHT_ERR_ARGUMENT;a=(uint64_t)(uintptr_t)in;b=(uint64_t)(uintptr_t)out;if((a&15u)||(b&3u))return LIGHT_ERR_SAFETY;ib=(uint64_t)m*k*4u;ob=(uint64_t)m*(k/128u)*144u;if(UINT64_MAX-a<ib||UINT64_MAX-b<ob)return LIGHT_ERR_SAFETY;ae=a+ib;be=b+ob;if(a<be&&b<ae)return LIGHT_ERR_SAFETY;hipLaunchKernelGGL(light_q8_1_ds4_kernel,dim3(m,k/512u,1),dim3(128,1,1),0,(hipStream_t)light_stream_resolve(stream),(unsigned char*)out,in,m,k);return hipGetLastError()==hipSuccess?LIGHT_OK:LIGHT_ERR_IO;}
+extern "C" light_status light_q8_1_d4_pack(void *out,const float *in,uint32_t m,uint32_t k,void *stream){uint64_t ib,ob,a,b,ae,be;if(!out||!in||k%512u||(m!=1&&m!=2&&m!=4&&m!=8&&m!=128&&m!=256&&m!=512))return LIGHT_ERR_ARGUMENT;a=(uint64_t)(uintptr_t)in;b=(uint64_t)(uintptr_t)out;if((a&15u)||(b&3u))return LIGHT_ERR_SAFETY;ib=(uint64_t)m*k*4u;ob=(uint64_t)m*(k/128u)*144u;if(UINT64_MAX-a<ib||UINT64_MAX-b<ob)return LIGHT_ERR_SAFETY;ae=a+ib;be=b+ob;if(a<be&&b<ae)return LIGHT_ERR_SAFETY;hipLaunchKernelGGL(light_q8_1_d4_kernel,dim3(m,k/512u,1),dim3(128,1,1),0,(hipStream_t)light_stream_resolve(stream),(unsigned char*)out,in,m,k);return hipGetLastError()==hipSuccess?LIGHT_OK:LIGHT_ERR_IO;}

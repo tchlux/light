@@ -1,0 +1,10 @@
+{
+  "game_exit_delay_ms": 60000,
+  "vision_on_game": "cancel",
+  "vision_idle_ms": 600000,
+  "handoff_timeout_ms": 600000,
+  "text_drain_quiet_ms": 2000,
+  "chat_idle_ms": 28800000,
+  "decision_idle_ms": 300000,
+  "decision_gpu_queue_ms": 5000
+}

@@ -1,0 +1,22 @@
+{
+  "model": "Qwen3.8-27B",
+  "messages": [
+    {"role": "system", "content": "Be precise."},
+    {"role": "user", "content": "Read the file."}
+  ],
+  "tools": [{
+    "type": "function",
+    "function": {
+      "name": "read_file",
+      "description": "Read a UTF-8 text file.",
+      "parameters": {
+        "type": "object",
+        "properties": {"path": {"type": "string"}},
+        "required": ["path"],
+        "additionalProperties": false
+      }
+    }
+  }],
+  "reasoning_effort": "none",
+  "max_tokens": 32
+}
